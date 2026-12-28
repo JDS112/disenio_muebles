@@ -1,9 +1,10 @@
-import {getUsers, updateEmpleado} from "../api/userApi.js"
-import {updatePedido} from "../api/pedidoApi.js"
+import {getUsers} from "../api/userApi.js"
+import {asignarPedido} from "../api/pedidoApi.js"
 import {useQuery} from "react-query"
 import { useContext } from "react"
 import { AppContext } from "../context/AppContext.jsx"
 import {useForm} from "react-hook-form"
+import {mostrarError} from "../api/axios.js"
 function ModalAsignarCarpintero({id, labrado}) {
   const {data} = useQuery('users',getUsers);
   const {register, handleSubmit,reset} = useForm()
@@ -11,23 +12,12 @@ function ModalAsignarCarpintero({id, labrado}) {
 
   const onSubmit = async data => {
     try {
-        const UpdateData = {
-          carpintero: data.carpintero,
-          estado: "En Proceso"
-
-        }
-        const res = await updatePedido(id, UpdateData)
-        console.log(res)
-        const updateCarpintero = {
-          estado: "Ocupado"
-        }
-        const carpintero = await updateEmpleado(data.carpintero, updateCarpintero)
-        console.log(carpintero)
+        await asignarPedido(id, data.carpintero)
         context.setIsOpen(false)
         reset()
         window.location.reload()
     } catch (error) {
-        console.log(error)
+        mostrarError(error)
     }
   }
   const carpinteros = data?.data?.filter((user) => {
@@ -53,8 +43,8 @@ function ModalAsignarCarpintero({id, labrado}) {
                         {...register("carpintero")}
                         >
                             {
-                              carpinteros.map((carpintero, index)=> (
-                                <option value={carpintero.uid}>{carpintero.username} {carpintero.rol}</option>
+                              carpinteros?.map((carpintero, index)=> (
+                                <option value={carpintero.uid} key={index}>{carpintero.username} {carpintero.rol}</option>
                               ))
                             }
                         </select>

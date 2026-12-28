@@ -5,6 +5,7 @@ import { AppContext } from "../context/AppContext.jsx"
 import {useQuery} from "react-query"
 import {getClientes} from "../api/clienteApi.js"
 import {getMuebles} from "../api/muebleApi.js"
+import {mostrarError} from "../api/axios.js"
 function ModalPedido() {
     const {data: dataCliente} = useQuery('clientes', getClientes);
     const {data: dataMueble} = useQuery('muebles', getMuebles);
@@ -19,19 +20,16 @@ function ModalPedido() {
             );
 
             const esLabrado = muebleSeleccionado.labrado
-            console.log(esLabrado);
             const pedidoData = {
                 ...data,
                 labrado: esLabrado,
             }
-            console.log(pedidoData)
-            const res = await addPedido(pedidoData)
-            console.log(res)
+            await addPedido(pedidoData)
             context.setIsOpen(false)
             reset()
             window.location.reload()
         } catch (error) {
-            console.log(error)
+            mostrarError(error)
         }
     }
 

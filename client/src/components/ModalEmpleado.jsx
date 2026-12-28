@@ -2,6 +2,7 @@ import {useForm} from "react-hook-form"
 import {addEmpleado} from "../api/userApi.js"
 import {useContext} from "react"
 import { AppContext } from "../context/AppContext.jsx"
+import {mostrarError} from "../api/axios.js"
 function ModalEmpleado() {
     const {register, handleSubmit, setValue,reset} = useForm()
     const appContext = useContext(AppContext)
@@ -11,14 +12,12 @@ function ModalEmpleado() {
                 ...data,
                 estado: "Disponible"
             }
-            const res = await addEmpleado(newEmpleado)
-            console.log(newEmpleado)
-            console.log(res)
+            await addEmpleado(newEmpleado)
             appContext.setIsOpen(false)
             reset()
             window.location.reload()
         } catch (error) {
-            console.log(error)
+            mostrarError(error)
         }
     }
 
@@ -57,8 +56,8 @@ function ModalEmpleado() {
                             <option value="carpintero">Carpintero</option>
                             <option value="carpinteroLabrado">Carpintero Labrado</option>
                         </select>
-                        <label htmlFor="">Contrasaña</label>
-                        <input type="text" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
+                        <label htmlFor="">Contraseña</label>
+                        <input type="password" autoComplete="new-password" placeholder="Minimo 8 caracteres" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
                         {...register("password")}
                         />
                     </div>

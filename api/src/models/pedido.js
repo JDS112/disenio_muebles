@@ -7,39 +7,39 @@ const pedidoSchema = mongoose.Schema({
     },
     idCliente: {
         type: String,
-        require: true,
+        required: true,
     },
     idMueble: {
         type: String,
-        require: true,
+        required: true,
     },
     cantidad: {
         type: String,
-        require: true,
+        required: true,
     },
     fechaPedido: {
         type: String,
-        require: true,
+        required: true,
     },
     fechaEntrega: {
         type: String,
-        require: true,
+        required: true,
     },
     seña: {
         type: String,
-        require: true,
+        required: true,
     },
     estado: {
         type: String,
-        require: true,
+        required: true,
     },
     carpintero: {
         type: String,
-        require: false,
+        required: false,
     },
     labrado: {
         type: String,
-        require: true,
+        required: true,
     }
 
 })

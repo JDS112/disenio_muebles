@@ -7,19 +7,19 @@ const muebleSchema = mongoose.Schema({
     },
     descripcion: {
         type: String, 
-        require: true,
+        required: true,
     },
     tamañoSugerido: {
         type: String,
-        require: true,
+        required: true,
     },
     labrado: {
         type: String,
-        require: true,
+        required: true,
     },
     precio: {
         type: String,
-        require: true,
+        required: true,
     },
 })
 muebleSchema.statics.generateCustomId = async function () {

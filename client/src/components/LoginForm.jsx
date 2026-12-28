@@ -1,5 +1,5 @@
-import {useState} from "react"
-import {useNavigate} from "react-router-dom"
+import {useRef, useState} from "react"
+import {Navigate} from "react-router-dom"
 import {useForm} from "react-hook-form"
 import ReCAPTCHA from "react-google-recaptcha"
 import email from "../assets/Email.png"
@@ -7,54 +7,28 @@ import password from "../assets/Password.png"
 import { useContext } from "react"
 import { AppContext } from "../context/AppContext.jsx"
 import {loginReq} from "../api/userApi.js"
-import Cookies from "js-cookie"
-function LoginForm() {
-    const history = useNavigate()
-    const [isCaptchaVerified, setIsCaptchaVerified] = useState(false);
-    const {register, handleSubmit, formState: {errors}} = useForm()
-    const handleCaptchaChange = (value) => {
-    setIsCaptchaVerified(value !== null);
-    };
+import {mensajeError} from "../api/axios.js"
+import {INICIO} from "./RutaPrivada.jsx"
 
+const SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY
+function LoginForm() {
+    const [captcha, setCaptcha] = useState(null);
+    const [error, setError] = useState("");
+    const captchaRef = useRef(null)
+    const {register, handleSubmit, formState: {errors, isSubmitting}} = useForm()
     const context = useContext(AppContext);
     const onSubmit = async data => {
-        
+        setError("")
         try {
-            if(!isCaptchaVerified) {
-                alert("Por favor, verifique el CAPTCHA")
-                return
-            }
-            const response = await loginReq(data)
-            if(response.status === 200){
-                console.log("Usuario identificado")
-                const rol = response.data.rol
-                Cookies.set("dataUser", JSON.stringify(response.data), {expires : 7})
-                context.setUser(response.data)
-                switch (rol) {
-                    case "recepcionista":
-                        history("/recepcionista")
-                        break;
-                    case "admin":
-                        history("/admin/inicio")
-                        break;
-                    case "carpintero":
-                        history("/carpintero")
-                        break;
-                    case "carpinteroLabrado":
-                        history("/carpintero")
-                        break;
-                    case "jefeCarpintero":
-                        history("/jefe")
-                        break;
-                    default:
-                        
-                        break;
-                }
-            }
+            const response = await loginReq({...data, captcha})
+            context.setUser(response.data)
         } catch (error) {
-            console.log(error)
+            setError(mensajeError(error))
+            captchaRef.current?.reset()
+            setCaptcha(null)
         }
     }
+    if (context.user) return <Navigate to={INICIO[context.user.rol]} replace/>
   return (
     <div className="w-screen flex flex-col">
         <div className="shadow-xl w-2xl pl-10 pr-10 pt-5 pb-5 rounded-xl mr-40 ml-40 z-40">
@@ -93,11 +67,16 @@ function LoginForm() {
             </div>
             
             
-            <ReCAPTCHA className="mt-4 flex items-center justify-center"
-                sitekey="6LckVxQpAAAAALcPiAZa01dNeCgxh4MEuenABLgR"
-                onChange={handleCaptchaChange}
-            />
-            <button type="submit" className="text-white p-4 bg-blue-600 rounded-xl mt-2 hover:bg-blue-700 hover:text-gray-200 duration-300 focus:scale-95 shadow-xl">Iniciar sesion</button> 
+            {
+                SITE_KEY && <ReCAPTCHA ref={captchaRef} className="mt-4 flex items-center justify-center"
+                    sitekey={SITE_KEY}
+                    onChange={setCaptcha}
+                />
+            }
+            {
+                error && <p role="alert" className="text-red-400 text-center mt-4">{error}</p>
+            }
+            <button type="submit" disabled={isSubmitting} className="text-white p-4 bg-blue-600 rounded-xl mt-2 hover:bg-blue-700 hover:text-gray-200 duration-300 focus:scale-95 shadow-xl">Iniciar sesion</button> 
         </form>
         
         </div>

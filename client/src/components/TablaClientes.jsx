@@ -23,7 +23,7 @@ function TablaClientes() {
     }
     const onEdit = (row) => {
         context.setObject(row)
-        context.setOpen(true)
+        context.setIsOpen(true)
     }
     const columns = [
     {
@@ -41,22 +41,6 @@ function TablaClientes() {
     {
         name: "telefono",
         label: "Telefono"
-    },
-    {
-        name: "tarjetaCredito",
-        label: "Tarjeta de Credito",
-    },
-    {
-        name: "nroTarjeta",
-        label: "N° de Tarjeta de Credito",
-    },
-    {
-        name: "nroCuentaBancario",
-        label: "N° de Cuenta Bancaria",
-    },
-    {
-        name: "codigoBancario",
-        label: "Codigo Bancario",
     },
     {
         name: "acciones",

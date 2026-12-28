@@ -1,4 +1,6 @@
 import pedidoModel from "../models/pedido.js"
+import userModel from "../models/user.js"
+import {responderError} from "../errores.js"
 
 export const addPedido = async(req, res) => {
     try {
@@ -19,16 +21,17 @@ export const addPedido = async(req, res) => {
         const pedidoSaved = await newPedido.save()
         res.json(pedidoSaved)
     } catch (error) {
-        res.status(500).json({message: error})
+        responderError(res, error, "Error al crear el pedido")
     }
 }
 
 export const getPedidos = async (req, res) => {
     try {
-        const pedidos = await pedidoModel.find()
+        const esCarpintero = req.user.rol.startsWith("carpintero")
+        const pedidos = await pedidoModel.find(esCarpintero ? {carpintero: String(req.user.uid)} : {})
         res.json(pedidos)
     } catch (error) {
-        res.status(500).json({message: error})
+        responderError(res, error, "Error al obtener los pedidos")
     }
 }
 
@@ -41,7 +44,7 @@ export const deletePedido = async(req, res) => {
         }
         res.json({ message: "Pedido eliminado correctamente" });
     } catch (error) {
-        res.status(500).json({ error: "Error al eliminar el pedido" });
+        responderError(res, error, "Error al eliminar el pedido")
     }
 }
 export const updatePedido = async(req, res) => {
@@ -67,6 +70,54 @@ export const updatePedido = async(req, res) => {
 
         res.json(updatedPedido)
     } catch (error) {
-        res.status(500).json({ error: "Error al actualizar el pedido" });
+        responderError(res, error, "Error al actualizar el pedido")
     } 
+}
+
+export const asignarPedido = async (req, res) => {
+    const nroPedido = req.params.nroPedido
+    try {
+        const pedido = await pedidoModel.findOne({nroPedido, estado: "Pendiente"})
+        if (!pedido) {
+            return res.status(404).json({ error: "No hay un pedido pendiente con ese numero" })
+        }
+        // Se reserva al carpintero en una sola operacion para que dos asignaciones a la vez no lo tomen dos veces.
+        const carpintero = await userModel.findOneAndUpdate({
+            uid: req.body.carpintero,
+            rol: pedido.labrado === "Si" ? "carpinteroLabrado" : "carpintero",
+            estado: "Disponible",
+        }, {estado: "Ocupado"})
+        if (!carpintero) {
+            return res.status(409).json({ error: "Ese carpintero no esta disponible para este pedido" })
+        }
+        const asignado = await pedidoModel.findOneAndUpdate(
+            {nroPedido, estado: "Pendiente"},
+            {carpintero: String(carpintero.uid), estado: "En Proceso"},
+            {returnDocument: "after"},
+        )
+        if (!asignado) {
+            await userModel.updateOne({_id: carpintero._id}, {estado: "Disponible"})
+            return res.status(409).json({ error: "El pedido ya fue asignado" })
+        }
+        res.json(asignado)
+    } catch (error) {
+        responderError(res, error, "Error al asignar el pedido")
+    }
+}
+
+export const finalizarPedido = async (req, res) => {
+    try {
+        const pedido = await pedidoModel.findOneAndUpdate(
+            {nroPedido: req.params.nroPedido, carpintero: String(req.user.uid), estado: "En Proceso"},
+            {estado: "Finalizado"},
+            {returnDocument: "after"},
+        )
+        if (!pedido) {
+            return res.status(404).json({ error: "No tenes un pedido en proceso con ese numero" })
+        }
+        await userModel.updateOne({_id: req.user._id}, {estado: "Disponible"})
+        res.json(pedido)
+    } catch (error) {
+        responderError(res, error, "Error al finalizar el pedido")
+    }
 }

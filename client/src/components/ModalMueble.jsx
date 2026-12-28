@@ -2,18 +2,18 @@ import {useForm} from "react-hook-form"
 import {addMueble} from "../api/muebleApi.js"
 import {useContext} from "react"
 import { AppContext } from "../context/AppContext.jsx"
+import {mostrarError} from "../api/axios.js"
 function ModalMueble() {
     const {register, handleSubmit, setValue,reset} = useForm()
     const appContext = useContext(AppContext)
     const onSubmit = async data => {
         try {
-            const res = await addMueble(data)
-            console.log(res)
+            await addMueble(data)
             appContext.setIsOpen(false)
             reset()
             window.location.reload()
         } catch (error) {
-            console.log(error)
+            mostrarError(error)
         }
     }
     

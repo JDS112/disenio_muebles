@@ -8,6 +8,7 @@ import ClientePage from "./pages/admin/ClientePage"
 import PedidoPage from "./pages/admin/PedidoPage"
 import JefePage from "./pages/JefePage"
 import CarpinteroPage from "./pages/CarpinteroPage"
+import RutaPrivada from "./components/RutaPrivada"
 import AppContextProvider from "./context/AppContext"
 function App() {
   return (
@@ -15,14 +16,22 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path = "/" element ={<LoginPage/>}/>
-          <Route path = "/recepcionista" element={<RecepcionistaPage/>}/>
-          <Route path = "/jefe" element={<JefePage/>}/>
-          <Route path = "/carpintero" element={<CarpinteroPage/>}/>
-          <Route path="/admin/inicio" element={<HomePage/>}/>
-          <Route path="/admin/mueble" element={<MueblesPage/>}/>
-          <Route path="/admin/empleado" element={<EmpleadosPage/>}/>
-          <Route path="/admin/cliente" element={<ClientePage/>}/>
-          <Route path="/admin/pedido" element={<PedidoPage/>}/>
+          <Route element={<RutaPrivada roles={["recepcionista"]}/>}>
+            <Route path = "/recepcionista" element={<RecepcionistaPage/>}/>
+          </Route>
+          <Route element={<RutaPrivada roles={["jefeCarpintero"]}/>}>
+            <Route path = "/jefe" element={<JefePage/>}/>
+          </Route>
+          <Route element={<RutaPrivada roles={["carpintero", "carpinteroLabrado"]}/>}>
+            <Route path = "/carpintero" element={<CarpinteroPage/>}/>
+          </Route>
+          <Route element={<RutaPrivada roles={["admin"]}/>}>
+            <Route path="/admin/inicio" element={<HomePage/>}/>
+            <Route path="/admin/mueble" element={<MueblesPage/>}/>
+            <Route path="/admin/empleado" element={<EmpleadosPage/>}/>
+            <Route path="/admin/cliente" element={<ClientePage/>}/>
+            <Route path="/admin/pedido" element={<PedidoPage/>}/>
+          </Route>
         </Routes>
       </BrowserRouter>
     </AppContextProvider>

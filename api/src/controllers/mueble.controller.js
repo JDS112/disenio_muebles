@@ -1,4 +1,5 @@
 import muebleModel from "../models/mueble.js"
+import {responderError} from "../errores.js"
 
 export const addMueble = async(req, res) => {
     try {
@@ -14,7 +15,7 @@ export const addMueble = async(req, res) => {
         const muebleSaved = await newMueble.save()
         res.json(muebleSaved)
     } catch (error) {
-        res.status(500).json({message: error.message})
+        responderError(res, error, "Error al crear el mueble")
     }
 }
 
@@ -23,7 +24,7 @@ export const getMuebles = async(req, res) =>{
         const muebles = await muebleModel.find()
         res.json(muebles)
     } catch (error) {
-        res.status(500).json({message: error})
+        responderError(res, error, "Error al obtener los muebles")
     }
 }
 
@@ -37,7 +38,7 @@ export const deleteMueble = async (req, res) => {
 
         res.json({message: "Mueble eliminado correctamente"})
     } catch (error) {
-        res.status(500).json({ error: "Error al eliminar el mueble" });
+        responderError(res, error, "Error al eliminar el mueble")
     }
 }
 
@@ -52,15 +53,14 @@ export const updateMueble = async (req, res) => {
             return res.status(404).json({ error: "Mueble no encontrado" });
         }
       
-        muebleFound.descripcion = descripcion || muebleFound.username
-        muebleFound.tamañoSugerido= tamañoSugerido || muebleFound.email
+        muebleFound.descripcion = descripcion || muebleFound.descripcion
+        muebleFound.tamañoSugerido= tamañoSugerido || muebleFound.tamañoSugerido
         muebleFound.labrado = labrado || muebleFound.labrado
         muebleFound.precio = precio || muebleFound.precio
         const updatedMueble = await muebleFound.save();
   
-        res.json(updateMueble);
+        res.json(updatedMueble);
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: "Error al actualizar el mueble" });
+        responderError(res, error, "Error al actualizar el mueble")
     }
 }

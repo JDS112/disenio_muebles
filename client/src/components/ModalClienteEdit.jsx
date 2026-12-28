@@ -2,19 +2,18 @@ import {useForm} from "react-hook-form"
 import {updateCliente} from "../api/clienteApi.js"
 import { useContext, useEffect} from "react"
 import { AppContext } from "../context/AppContext.jsx"
+import {mostrarError} from "../api/axios.js"
 function ModalClienteEdit() {
     const {register, handleSubmit, setValue,reset} = useForm()
     const context = useContext(AppContext)
     const onSubmit = async data => {
         try {
-            const res = await updateCliente(context.object.uid,data)
-            console.log(data)
-            console.log(res)
+            await updateCliente(context.object.uid,data)
             context.setOpen(false);
             reset()
             window.location.reload()
         } catch (error) {
-            console.log(error)
+            mostrarError(error)
         }
     }
     
@@ -46,24 +45,6 @@ function ModalClienteEdit() {
                         <label htmlFor="">Telefono</label>
                         <input type="text" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
                         {...register("telefono")}
-                        />
-                        <label htmlFor="">Terjeta de credito</label>
-                        <input type="text" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
-                        {...register("tarjetaCredito")}
-                        />
-                    </div>
-                    <div className="flex flex-col text-white w-72">
-                        <label htmlFor="">Nro de Tarjeta</label>
-                        <input type="text" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
-                        {...register("nroTarjeta")}
-                        />
-                        <label htmlFor="">Nro de Cuenta Bancario</label>
-                        <input type="text" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
-                        {...register("nroCuentaBancario")}
-                        />
-                        <label htmlFor="">Codigo Bancario</label>
-                        <input type="text" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
-                        {...register("codigoBancario")}
                         />
                     </div>
                 </div>

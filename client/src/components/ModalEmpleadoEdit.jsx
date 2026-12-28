@@ -2,19 +2,18 @@ import {useForm} from "react-hook-form"
 import {updateEmpleado} from "../api/userApi.js"
 import { useContext, useEffect} from "react"
 import { AppContext } from "../context/AppContext.jsx"
+import {mostrarError} from "../api/axios.js"
 function ModalEmpleadoEdit() {
     const {register, handleSubmit, setValue,reset} = useForm()
     const context = useContext(AppContext)
     const onSubmit = async data => {
         try {
-            const res = await updateEmpleado(context.object.uid,data)
-            console.log(data)
-            console.log(res)
+            await updateEmpleado(context.object.uid,data)
             context.setOpen(false);
             window.location.reload()
             reset()
         } catch (error) {
-            console.log(error)
+            mostrarError(error)
         }
     }
     
@@ -55,8 +54,8 @@ function ModalEmpleadoEdit() {
                             <option value="carpintero">Carpintero</option>
                             <option value="carpinteroLabrado">Carpintero Labrado</option>
                         </select>
-                        <label htmlFor="">Contrasaña</label>
-                        <input type="text" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
+                        <label htmlFor="">Contraseña</label>
+                        <input type="password" autoComplete="new-password" placeholder="Sin cambios" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
                         {...register("password")}
                         />
                     </div>

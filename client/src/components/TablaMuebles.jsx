@@ -17,7 +17,6 @@ function TablaMuebles() {
   }
 
   const onDelete = async (row) => {
-    console.log("Eliminar: "+row)
     await deleteMueble(row.uid);
     window.location.reload();
   }

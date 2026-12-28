@@ -7,31 +7,15 @@ const clienteSchema = mongoose.Schema({
     },
     nombre: {
         type: String,
-        require: true,
+        required: true,
     },
     domicilio: {
         type: String,
-        require: true,
+        required: true,
     },
     telefono: {
         type: String,
-        require: true,
-    },
-    tarjetaCredito: {
-        type: String,
-        require: true,
-    },
-    nroTarjeta: {
-        type: String,
-        require: true,
-    },
-    nroCuentaBancario: {
-        type: String,
-        require: true,
-    },
-    codigoBancario: {
-        type: String,
-        require: true,
+        required: true,
     }
 })
 

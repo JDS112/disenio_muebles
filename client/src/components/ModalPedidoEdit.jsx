@@ -5,6 +5,7 @@ import {updatePedido} from "../api/pedidoApi.js"
 import { useContext, useEffect} from "react"
 import { useQuery } from "react-query"
 import { AppContext } from "../context/AppContext.jsx"
+import {mostrarError} from "../api/axios.js"
 function ModalPedidoEdit() {
     const {data: dataCliente} = useQuery('clientes', getClientes);
     const {data: dataMueble} = useQuery('muebles', getMuebles);
@@ -12,20 +13,14 @@ function ModalPedidoEdit() {
     const context = useContext(AppContext)
     const onSubmit = async data => {
         try {
-            const res = await updatePedido(context.object.nroPedido,data)
-            console.log(data)
-            console.log(res)
+            await updatePedido(context.object.nroPedido,data)
             context.setOpen(false)
             reset()
             window.location.reload()
         } catch (error) {
-            console.log(error)
+            mostrarError(error)
         }
     }
-
-    const handleSelectChange = (event) => {
-        setValue("estado", event.target.value);
-    };
 
     useEffect(() => {
         Object.keys(context.object).forEach((key) => {
@@ -46,7 +41,6 @@ function ModalPedidoEdit() {
                         <label htmlFor="">ID del cliente</label>
                         <select name="" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
                         {...register("idCliente")}
-                        onChange={handleSelectChange}
                         >
                             {
                                 
@@ -59,7 +53,6 @@ function ModalPedidoEdit() {
                         <label htmlFor="">ID de mueble</label>
                         <select name="" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
                         {...register("idMueble")}
-                        onChange={handleSelectChange}
                         >
                             {
                                 dataMueble.data.map((item, index) =>(
@@ -89,7 +82,6 @@ function ModalPedidoEdit() {
                         <label htmlFor="">Estado</label>
                         <select name="" className="p-4 rounded-lg bg-[rgb(43,45,49)] outline-none focus:scale-105 duration-300"
                         {...register("estado")}
-                        onChange={handleSelectChange}
                         >
                             <option value="Pendiente">Pendiente</option>
                             <option value="En Proceso">En Proceso</option>

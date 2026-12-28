@@ -1,19 +1,14 @@
-import express from "express"
-import cors from "cors"
+import app from "./app.js"
 import {connect} from "./db.js"
-import userRoutes from "./routes/user.route.js"
-import muebleRoutes from "./routes/mueble.route.js"
-import clienteRoutes from "./routes/cliente.route.js"
-import pedidoRoutes from "./routes/pedido.route.js"
-const app = express()
-app.use(cors({credentials: true, origin: 'http://localhost:5173'}))
-connect()
-const port = 3000
-app.use(express.json())
-app.use("/api", userRoutes)
-app.use("/api", muebleRoutes)
-app.use("/api", clienteRoutes)
-app.use("/api", pedidoRoutes)
 
+for (const variable of ["MONGO_URI", "JWT_SECRET"]) {
+    if (!process.env[variable]) {
+        console.error(`Falta ${variable}. Copia .env.example a .env y completalo.`)
+        process.exit(1)
+    }
+}
 
+await connect()
+console.log("La conexion se realizo con exito")
+const port = process.env.PORT || 3000
 app.listen(port, () => console.log("Servidor escuchando en el puerto "+port))

@@ -18,7 +18,6 @@ function TablaEmpleados() {
     return <div>Error al cargar los datos</div>;
   }
   const onDelete = async (row) => {
-    console.log("Eliminar: "+row)
     await deleteEmpleado(row.uid);
     window.location.reload()
     

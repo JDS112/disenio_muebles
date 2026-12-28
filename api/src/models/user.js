@@ -19,12 +19,16 @@ const userSchema = mongoose.Schema({
     },
     rol: {
         type: String,
-        required: false
+        enum: ["admin", "recepcionista", "jefeCarpintero", "carpintero", "carpinteroLabrado"],
+        required: true,
     },
     estado: {
         type: String,
-        require: true,
+        required: true,
     }
+}, {
+    // La contraseña nunca sale de la API, ni siquiera hasheada.
+    toJSON: { transform: (doc, ret) => { delete ret.password } },
 })
 userSchema.statics.generateCustomId = async function () {
     const lastUser = await this.findOne({}, {}, { sort: { 'uid': -1 } });

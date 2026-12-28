@@ -1,10 +1,6 @@
 import mongoose from "mongoose";
 
-export const connect = async () =>{
-    try{
-        await mongoose.connect("mongodb+srv://John:admin117@final.i7hyzkr.mongodb.net/muebles")
-        console.log("La conexion se realizo con exito")
-    }catch(e){
-        console.error(e)
-    }
-}
+// Evita que un filtro reciba operadores de MongoDB enviados por el cliente, como {"$ne": null}.
+mongoose.set("sanitizeFilter", true)
+
+export const connect = () => mongoose.connect(process.env.MONGO_URI)
