@@ -7,7 +7,6 @@ import bcrypt from "bcrypt"
 // Usa una base propia y descartable. TEST_MONGO_URL permite apuntar a otro servidor.
 process.env.MONGO_URI = `${process.env.TEST_MONGO_URL || "mongodb://127.0.0.1:27017"}/muebles_test_${randomUUID().slice(0, 8)}`
 process.env.JWT_SECRET = randomUUID()
-delete process.env.RECAPTCHA_SECRET
 const {connect} = await import("../src/db.js")
 const {default: app} = await import("../src/app.js")
 const {default: User} = await import("../src/models/user.js")
@@ -140,6 +139,17 @@ test("flujo del pedido: asignar, trabajar y finalizar", async () => {
     assert.equal((await api("PUT", `/finalizarPedido/${nro}`, {como: "carpinteroLabrado"})).status, 404)
     assert.equal((await api("PUT", `/finalizarPedido/${nro}`, {como: "carpintero"})).body.estado, "Finalizado")
     assert.equal((await User.findOne({uid: 4})).estado, "Disponible")
+})
+
+test("los pedidos traen nombres, sin exponer los datos de contacto del cliente", async () => {
+    const {body: cliente} = await api("POST", "/addCliente", {como: "admin", body: {nombre: "Ana", domicilio: "Calle privada", telefono: "555"}})
+    const {body: mueble} = await api("POST", "/addMueble", {como: "admin", body: {descripcion: "Banco", tamañoSugerido: "1m", labrado: "No", precio: "10"}})
+    await Pedido.create([pedido(20, {idCliente: String(cliente.uid), idMueble: String(mueble.uid), carpintero: "4", estado: "En Proceso"}), pedido(21, {idCliente: "9999"})])
+    const {body} = await api("GET", "/getPedidos", {como: "jefeCarpintero"})
+    const conNombres = body.find(p => p.nroPedido === 20)
+    assert.deepEqual([conNombres.cliente, conNombres.mueble, conNombres.nombreCarpintero], ["Ana", "Banco", "carpintero"])
+    assert.ok(!JSON.stringify(body).includes("Calle privada"))
+    assert.ok(!("cliente" in body.find(p => p.nroPedido === 21)), "un cliente borrado no rompe la lista")
 })
 
 // Va ultimo: agota el limite de intentos.

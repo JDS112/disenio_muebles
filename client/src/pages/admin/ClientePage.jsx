@@ -1,32 +1,45 @@
-import { useContext } from "react"
-import NavBar from "../../components/NavBar"
-import TablaClientes from "../../components/TablaClientes"
-import ModalCliente from "../../components/ModalCliente"
-import { AppContext } from "../../context/AppContext"
-import MenuUsuario from "../../components/MenuUsuario"
-import ModalClienteEdit from "../../components/ModalClienteEdit"
-function ClientePage() {
-  const context = useContext(AppContext)
+/* eslint-disable react/prop-types */
+import {useState} from "react"
+import {useQuery} from "react-query"
+import {deleteCliente, getClientes} from "../../api/clienteApi.js"
+import {todos, useCanales} from "../../canales.js"
+import AccionesFila from "../../components/AccionesFila.jsx"
+import BotonCrear from "../../components/BotonCrear.jsx"
+import Consulta from "../../components/Consulta.jsx"
+import Eliminar from "../../components/Eliminar.jsx"
+import Panel from "../../components/Panel.jsx"
+import Tabla from "../../components/Tabla.jsx"
+import Vacio from "../../components/Vacio.jsx"
+import {FormCliente, FormPedido} from "../../components/formularios.jsx"
+
+const CANALES = [{id: "", nombre: "Todos los clientes", filtro: todos}]
+const COLUMNAS = [
+  {titulo: "Nombre", valor: c => c.nombre},
+  {titulo: "Domicilio", valor: c => c.domicilio},
+  {titulo: "Teléfono", valor: c => c.telefono},
+  {titulo: "ID", valor: c => c.uid},
+]
+
+// Recepcion puede cargar clientes y pedidos, pero no editar ni eliminar.
+function ClientePage({recepcion}) {
+  const consulta = useQuery("clientes", getClientes)
+  const {canal, canales} = useCanales(CANALES, consulta.data?.data)
+  const [dialogo, setDialogo] = useState(null)
+  const cerrar = () => setDialogo(null)
   return (
-    <div className="flex flex-row">
-      <div className="">
-        <NavBar/>
-      </div>
-      <div className="bg-[rgb(43,45,49)] w-screen h-screen">
-      <div className="">
-            <nav className="w-full bg-[rgb(30,31,34)] text-white p-2 flex justify-between items-center shadow-xl relative">
-            <h1 className=" text-white text-2xl text-center my-2 w-full animate-pulse">Clientes</h1>
-            <MenuUsuario/>
-            </nav>
-        </div>
-        <div className="p-4">
-          <button className="p-4 text-white bg-green-600 hover:bg-green-500 hover:scale-105 duration-300 rounded-xl mb-2" onClick={()=> context.setOpen(true)}>Añadir Cliente</button>
-          <ModalCliente/>
-          <ModalClienteEdit/>
-          <TablaClientes/>
-        </div>
-      </div>
-    </div>
+    <Panel titulo="Clientes" canales={canales} canal={canal} acciones={<>
+      <BotonCrear secundario={recepcion} onClick={() => setDialogo({tipo: "form"})}>Nuevo cliente</BotonCrear>
+      {recepcion && <BotonCrear onClick={() => setDialogo({tipo: "pedido"})}>Nuevo pedido</BotonCrear>}
+    </>}>
+      <Consulta consulta={consulta}>{clientes => (
+        <Tabla nombre="clientes" columnas={COLUMNAS} filas={clientes} clave="uid"
+          vacio={<Vacio icono="cliente" titulo="Todavía no hay clientes">Agregá el primero para poder cargarle pedidos.</Vacio>}
+          acciones={recepcion ? undefined : cliente => <AccionesFila nombre={cliente.nombre} alEditar={() => setDialogo({tipo: "form", fila: cliente})} alEliminar={() => setDialogo({tipo: "eliminar", fila: cliente})}/>}/>
+      )}</Consulta>
+      {dialogo?.tipo === "form" && <FormCliente editar={dialogo.fila} alCerrar={cerrar}/>}
+      {dialogo?.tipo === "pedido" && <FormPedido alCerrar={cerrar}/>}
+      {dialogo?.tipo === "eliminar" && <Eliminar tipo="cliente" nombre={dialogo.fila.nombre} borrar={() => deleteCliente(dialogo.fila.uid)} alCerrar={cerrar}/>}
+    </Panel>
   )
 }
 

@@ -1,32 +1,53 @@
-import { useContext } from "react"
-import ModalPedido from "../../components/ModalPedido"
-import NavBar from "../../components/NavBar"
-import TablaPedidos from "../../components/TablaPedidos"
-import { AppContext } from "../../context/AppContext"
-import ModalPedidoEdit from "../../components/ModalPedidoEdit"
-import MenuUsuario from "../../components/MenuUsuario"
+import {useState} from "react"
+import {useQuery} from "react-query"
+import {deletePedido, getPedidos} from "../../api/pedidoApi.js"
+import {todos, useCanales} from "../../canales.js"
+import AccionesFila from "../../components/AccionesFila.jsx"
+import BotonCrear from "../../components/BotonCrear.jsx"
+import Consulta from "../../components/Consulta.jsx"
+import Eliminar from "../../components/Eliminar.jsx"
+import Estado from "../../components/Estado.jsx"
+import Panel from "../../components/Panel.jsx"
+import Tabla from "../../components/Tabla.jsx"
+import Vacio from "../../components/Vacio.jsx"
+import {FormPedido} from "../../components/formularios.jsx"
+import {dinero, ESTADOS, fecha, nombreCliente, nombreMueble, plazo} from "../../formato.js"
+
+const CANALES = [
+  {id: "", nombre: "Todos los pedidos", filtro: todos},
+  ...ESTADOS.map(estado => ({id: estado, nombre: estado, filtro: p => p.estado === estado})),
+]
+const COLUMNAS = [
+  {titulo: "Pedido", valor: p => p.nroPedido, ver: p => `#${p.nroPedido}`},
+  {titulo: "Mueble", valor: nombreMueble, ver: p => <><span className="text-titulo">{nombreMueble(p)}</span> <span className="whitespace-nowrap text-tenue">× {p.cantidad}</span></>},
+  {titulo: "Cliente", valor: nombreCliente},
+  {titulo: "Estado", valor: p => p.estado, ver: p => <Estado>{p.estado}</Estado>},
+  {titulo: "Carpintero", valor: p => p.nombreCarpintero ?? "", ver: p => p.nombreCarpintero ?? <span className="text-tenue">Sin asignar</span>},
+  {titulo: "Pedido el", valor: p => p.fechaPedido, ver: p => <span className="whitespace-nowrap">{fecha(p.fechaPedido)}</span>},
+  {titulo: "Entrega", valor: p => p.fechaEntrega, ver: p => {
+    const tiempo = plazo(p)
+    return <><span className="whitespace-nowrap">{fecha(p.fechaEntrega)}</span>{tiempo && <span className={`block whitespace-nowrap text-xs ${tiempo.clase}`}>{tiempo.texto}</span>}</>
+  }},
+  {titulo: "Seña", valor: p => p.seña, ver: p => <span className="whitespace-nowrap">{dinero(p.seña)}</span>},
+]
+
 function PedidoPage() {
-  const context = useContext(AppContext)
+  const consulta = useQuery("pedidos", getPedidos)
+  const {canal, canales, visibles} = useCanales(CANALES, consulta.data?.data)
+  const [dialogo, setDialogo] = useState(null)
+  const cerrar = () => setDialogo(null)
   return (
-    <div className="flex flex-row">
-      <div className="">
-        <NavBar/>
-      </div>
-      <div className="bg-[rgb(43,45,49)] w-screen h-screen">
-      <div className="">
-            <nav className="w-full bg-[rgb(30,31,34)] text-white p-2 flex justify-between items-center shadow-xl relative">
-            <h1 className=" text-white text-2xl text-center my-2 w-full animate-pulse">Pedidos</h1>
-            <MenuUsuario/>
-            </nav>
-        </div>
-        <div className="p-4">
-            <button className="p-4 text-white bg-green-600 hover:bg-green-500 hover:scale-105 duration-300 rounded-xl mb-2" onClick={()=> context.setIsOpen(true)}>Añadir Pedido</button>
-            <ModalPedido/>
-            <ModalPedidoEdit/>
-            <TablaPedidos/>
-        </div>
-      </div>
-    </div>
+    <Panel titulo="Pedidos" canales={canales} canal={canal} acciones={<BotonCrear onClick={() => setDialogo({tipo: "form"})}>Nuevo pedido</BotonCrear>}>
+      <Consulta consulta={consulta}>{pedidos => (
+        <Tabla key={canal} nombre="pedidos" columnas={COLUMNAS} filas={visibles} clave="nroPedido" recientesPrimero
+          vacio={pedidos.length
+            ? <Vacio icono="pedido" titulo="No hay pedidos en este estado">Cuando un pedido pase a “{canal}”, lo vas a ver acá.</Vacio>
+            : <Vacio icono="pedido" titulo="Todavía no hay pedidos">Cargá el primero con “Nuevo pedido”. Vas a necesitar un cliente y un mueble.</Vacio>}
+          acciones={fila => <AccionesFila nombre={`el pedido ${fila.nroPedido}`} alEditar={() => setDialogo({tipo: "form", fila})} alEliminar={() => setDialogo({tipo: "eliminar", fila})}/>}/>
+      )}</Consulta>
+      {dialogo?.tipo === "form" && <FormPedido editar={dialogo.fila} alCerrar={cerrar}/>}
+      {dialogo?.tipo === "eliminar" && <Eliminar tipo="pedido" nombre={`el pedido #${dialogo.fila.nroPedido}`} borrar={() => deletePedido(dialogo.fila.nroPedido)} alCerrar={cerrar}/>}
+    </Panel>
   )
 }
 

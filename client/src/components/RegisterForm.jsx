@@ -1,14 +1,8 @@
 import {Input, Button, Code, Link} from "@nextui-org/react";
-import {useState} from "react"
 import {useForm} from "react-hook-form"
-import ReCAPTCHA from "react-google-recaptcha"
 import icon from "../assets/iconoj.png"
 function RegisterForm() {
-    const [isCaptchaVerified, setIsCaptchaVerified] = useState(false);
     const {register, handleSubmit, formState: {errors}} = useForm()
-    const handleCaptchaChange = (value) => {
-    setIsCaptchaVerified(value !== null);
-    };
     const onSubmit = handleSubmit(data => {
         console.log(data);
     })
@@ -45,10 +39,6 @@ function RegisterForm() {
             {
                 errors.password?.type ==="required" && <Code color="danger" className="w-full bg-red-500 text-rose-100">{errors.password.message}</Code>
             }
-            <ReCAPTCHA className="mt-4 flex items-center justify-center"
-                sitekey="6LckVxQpAAAAALcPiAZa01dNeCgxh4MEuenABLgR"
-                onChange={handleCaptchaChange}
-            />
             <Button color="primary" variant="shadow" type="submit" className="mt-2 w-full h-12">Registrarse</Button>  
         </form>
         <Link isBlock href="/" color="primary" className="my-3">

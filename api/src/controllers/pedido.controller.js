@@ -1,5 +1,7 @@
 import pedidoModel from "../models/pedido.js"
 import userModel from "../models/user.js"
+import clienteModel from "../models/cliente.js"
+import muebleModel from "../models/mueble.js"
 import {responderError} from "../errores.js"
 
 export const addPedido = async(req, res) => {
@@ -28,8 +30,23 @@ export const addPedido = async(req, res) => {
 export const getPedidos = async (req, res) => {
     try {
         const esCarpintero = req.user.rol.startsWith("carpintero")
-        const pedidos = await pedidoModel.find(esCarpintero ? {carpintero: String(req.user.uid)} : {})
-        res.json(pedidos)
+        // shortcut: trae todos los nombres en cada pedido; pasar a $lookup si hay miles de clientes.
+        const [pedidos, clientes, muebles, usuarios] = await Promise.all([
+            pedidoModel.find(esCarpintero ? {carpintero: String(req.user.uid)} : {}).lean(),
+            clienteModel.find({}, "uid nombre").lean(),
+            muebleModel.find({}, "uid descripcion").lean(),
+            userModel.find({}, "uid username").lean(),
+        ])
+        const nombres = (lista, campo) => new Map(lista.map(item => [String(item.uid), item[campo]]))
+        const porCliente = nombres(clientes, "nombre")
+        const porMueble = nombres(muebles, "descripcion")
+        const porCarpintero = nombres(usuarios, "username")
+        res.json(pedidos.map(pedido => ({
+            ...pedido,
+            cliente: porCliente.get(pedido.idCliente),
+            mueble: porMueble.get(pedido.idMueble),
+            nombreCarpintero: porCarpintero.get(pedido.carpintero),
+        })))
     } catch (error) {
         responderError(res, error, "Error al obtener los pedidos")
     }

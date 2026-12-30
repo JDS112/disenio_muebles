@@ -7,6 +7,5 @@ const instance = axios.create({
 
 export const mensajeError = error => error.response?.data?.error || "No se pudo conectar con el servidor"
 
-export const mostrarError = error => alert(mensajeError(error))
 
 export default instance

@@ -1,6 +1,5 @@
 import {BrowserRouter, Route, Routes} from "react-router-dom"
 import LoginPage from "./pages/LoginPage"
-import RecepcionistaPage from "./pages/RecepcionistaPage"
 import HomePage from "./pages/admin/HomePage"
 import MueblesPage from "./pages/admin/MueblesPage"
 import EmpleadosPage from "./pages/admin/EmpleadosPage"
@@ -17,7 +16,8 @@ function App() {
         <Routes>
           <Route path = "/" element ={<LoginPage/>}/>
           <Route element={<RutaPrivada roles={["recepcionista"]}/>}>
-            <Route path = "/recepcionista" element={<RecepcionistaPage/>}/>
+            <Route path="/recepcionista" element={<ClientePage recepcion/>}/>
+            <Route path="/recepcionista/muebles" element={<MueblesPage recepcion/>}/>
           </Route>
           <Route element={<RutaPrivada roles={["jefeCarpintero"]}/>}>
             <Route path = "/jefe" element={<JefePage/>}/>
@@ -38,5 +38,4 @@ function App() {
     
   )
 }
-
 export default App

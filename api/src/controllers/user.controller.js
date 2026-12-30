@@ -11,24 +11,11 @@ const cookie = () => ({
 })
 const passwordValida = password => typeof password === "string" && password.length >= 8
 
-const captchaValido = async token => {
-    if (!process.env.RECAPTCHA_SECRET) return true
-    if (typeof token !== "string") return false
-    const respuesta = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-        method: "POST",
-        body: new URLSearchParams({ secret: process.env.RECAPTCHA_SECRET, response: token }),
-    })
-    return (await respuesta.json()).success === true
-}
-
 export const login = async (req, res) => {
-    const {email, password, captcha} = req.body
+    const {email, password} = req.body
     try{
         if (typeof email !== "string" || typeof password !== "string") {
             return res.status(400).json({error: "Email y contraseña son requeridos"})
-        }
-        if (!await captchaValido(captcha)) {
-            return res.status(400).json({error: "Verifica el CAPTCHA"})
         }
         const userFound = await userModel.findOne({email})
         if (!userFound || !await bcrypt.compare(password, userFound.password)) {

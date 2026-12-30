@@ -36,7 +36,7 @@ El seed crea `admin@example.com`, `recepcion@example.com`, `jefe@example.com`, `
 - Sesión con JWT en una cookie `HttpOnly` y `SameSite=Strict`.
 - La API controla el rol en cada ruta; el cliente solo decide qué pantalla mostrar.
 - Contraseñas con bcrypt, que nunca salen en una respuesta.
-- Límite de intentos en el login y reCAPTCHA opcional, verificado en el servidor.
+- Límite de intentos en el login.
 - La asignación de carpinteros es atómica: dos pedidos simultáneos no pueden tomar al mismo.
 
 ## Tests
